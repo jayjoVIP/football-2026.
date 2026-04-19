@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>THETHAOBAZAN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#070b14;
+    color:white;
+}
+
+/* HEADER */
+.header{
+    background:#111827;
+    padding:18px;
+    text-align:center;
+    font-size:26px;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+.sub{
+    text-align:center;
+    color:#9ca3af;
+    margin-top:-8px;
+    padding-bottom:10px;
+}
+
+/* MENU */
+.menu{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    background:#1f2937;
+    padding:10px;
+    flex-wrap:wrap;
+}
+
+.menu button{
+    background:none;
+    border:none;
+    color:#9ca3af;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.menu button:hover{
+    color:#22c55e;
+}
+
+/* CONTAINER */
+.container{
+    max-width:1000px;
+    margin:auto;
+    padding:20px;
+}
+
+/* SECTION */
+.section{
+    color:#22c55e;
+    font-size:18px;
+    margin:20px 0 10px;
+    font-weight:bold;
+}
+
+/* MATCH */
+.match{
+    background:#1e293b;
+    padding:12px;
+    margin-bottom:10px;
+    border-radius:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    transition:0.2s;
+}
+
+.match:hover{
+    background:#334155;
+}
+
+.vs{
+    color:#22c55e;
+    font-weight:bold;
+}
+
+.live{
+    color:red;
+    font-weight:bold;
+    animation:blink 1s infinite;
+}
+
+@keyframes blink{
+    50%{opacity:0.3;}
+}
+
+/* CARD BXH */
+.card{
+    background:#1e293b;
+    padding:12px;
+    margin-bottom:10px;
+    border-radius:10px;
+}
+
+/* BUTTON */
+.btn{
+    padding:10px;
+    background:#22c55e;
+    border:none;
+    font-weight:bold;
+    border-radius:6px;
+    cursor:pointer;
+    margin-bottom:10px;
+}
+
+.loading{
+    text-align:center;
+    color:#9ca3af;
+}
+
+footer{
+    text-align:center;
+    padding:15px;
+    background:#111827;
+    margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">⚽ THETHAOBAZAN</div>
+<div class="sub">Cập nhật bóng đá trực tiếp & lịch thi đấu</div>
+
+<div class="menu">
+<button onclick="show('all')">Tất cả</button>
+<button onclick="show('live')">LIVE</button>
+<button onclick="show('schedule')">Lịch</button>
+<button onclick="show('table')">BXH</button>
+</div>
+
+<div class="container">
+
+<button class="btn" onclick="loadData()">🔄 Cập nhật</button>
+
+<div id="output" class="loading">Đang tải dữ liệu...</div>
+
+</div>
+
+<footer>© 2026 THETHAOBAZAN</footer>
+
+<script>
+
+const API_KEY = "c0c0402e74607584303cce5c50b34a93";
+const PROXY = "https://api.allorigins.win/raw?url=";
+
+let cache = {
+    live:"",
+    schedule:"",
+    table:"",
+    all:""
+};
+
+/* LOAD DATA */
+async function loadData(){
+
+    let liveHTML = "";
+    let scheduleHTML = "";
+    let tableHTML = "";
+
+    /* LIVE */
+    try{
+        const url = encodeURIComponent("https://v3.football.api-sports.io/fixtures?live=all");
+
+        const res = await fetch(PROXY + url, {
+            headers:{"x-apisports-key":API_KEY}
+        });
+
+        const data = await res.json();
+
+        liveHTML += `<div class="section">🔴 LIVE</div>`;
+
+        if(data.response && data.response.length > 0){
+            data.response.forEach(m=>{
+                liveHTML += `
+                <div class="match">
+                    <div>⚽ ${m.teams.home.name}</div>
+                    <div class="vs">${m.goals.home ?? 0} - ${m.goals.away ?? 0}</div>
+                    <div>${m.teams.away.name}</div>
+                    <div class="live">LIVE</div>
+                </div>`;
+            });
+        } else {
+            liveHTML += `<p class="loading">Không có trận LIVE</p>`;
+        }
+
+    } catch(e){
+        liveHTML += `<p class="loading">LIVE đang dùng dữ liệu dự phòng</p>`;
+    }
+
+    /* SCHEDULE */
+    scheduleHTML += `<div class="section">📅 LỊCH THI ĐẤU</div>`;
+
+    const schedule = [
+        ["Argentina","Đức","20/06"],
+        ["Brazil","Pháp","21/06"],
+        ["Anh","Bồ Đào Nha","22/06"],
+        ["Tây Ban Nha","Ý","23/06"],
+        ["Hà Lan","Bỉ","24/06"],
+        ["Man City","Real Madrid","10/04"],
+        ["Bayern","PSG","11/04"],
+        ["Barcelona","Arsenal","12/04"],
+        ["Inter","Liverpool","13/04"],
+        ["Hà Nội FC","CAHN","15/05"]
+    ];
+
+    schedule.forEach(m=>{
+        scheduleHTML += `
+        <div class="match">
+            <div>⚽ ${m[0]}</div>
+            <div class="vs">VS</div>
+            <div>${m[1]}</div>
+            <div>${m[2]}</div>
+        </div>`;
+    });
+
+    /* TABLE */
+    tableHTML += `<div class="section">📊 BẢNG XẾP HẠNG</div>`;
+
+    const table = [
+        ["Argentina",9],
+        ["Brazil",7],
+        ["Pháp",6],
+        ["Anh",6],
+        ["Đức",5]
+    ];
+
+    table.forEach(t=>{
+        tableHTML += `
+        <div class="card">${t[0]} - ${t[1]} điểm</div>`;
+    });
+
+    cache.live = liveHTML;
+    cache.schedule = scheduleHTML;
+    cache.table = tableHTML;
+    cache.all = liveHTML + scheduleHTML + tableHTML;
+
+    document.getElementById("output").innerHTML = cache.all;
+}
+
+/* FILTER */
+function show(type){
+    document.getElementById("output").innerHTML = cache[type] || cache.all;
+}
+
+loadData();
+setInterval(loadData,60000);
+
+</script>
+
+</body>
+</html>
